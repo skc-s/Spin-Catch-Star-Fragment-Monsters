@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a1e28" />
+    <meta name="description" content="ぐるっと捕獲！ほしのかけらモンスターズ（ほしモン）。捕まえて配合して育成してボスを倒して宝石を集める育成RPG" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>ぐるっと捕獲！ほしのかけらモンスターズ</title>
+    <script type="module" crossorigin src="./assets/index-Db5RNNxO.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CCBNfyid.css">
+  </head>
+  <body>
+    <div id="root">
+      <!-- Boot placeholder: replaced by React on first render. Keeps the
+           screen from going pure black when JS is slow, blocked, or the
+           file is opened in a preview that can't run the game. -->
+      <div id="boot-fallback" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,#bfe6f7,#e6f7ee);color:#17394a;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box">
+        <div style="font-size:22px;font-weight:800;line-height:1.5">ぐるっと捕獲！<br />ほしのかけらモンスターズ</div>
+        <div id="boot-fallback-msg" style="font-size:15px;line-height:1.7">よみこみ中…<br />Loading…</div>
+      </div>
+    </div>
+    <script>
+      // If the game hasn't replaced the placeholder after a while, the
+      // environment probably can't run it (e.g. a file preview). Say so
+      // instead of leaving a blank/black screen forever.
+      setTimeout(function () {
+        var msg = document.getElementById("boot-fallback-msg");
+        if (msg) {
+          msg.innerHTML =
+            "うまく開けなかったみたい。<br />" +
+            "Safariで開くか、ファイルアプリで共有→Safariを選んでみてね。<br />" +
+            "<span style=\"font-size:13px\">If the game doesn't start, try opening this file in Safari.</span>";
+        }
+      }, 12000);
+    </script>
+    <script>
+      // PWA: register the service worker and check for updates on every load.
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker
+            .register("./sw.js")
+            .then(function (reg) { reg.update(); })
+            .catch(function () {});
+        });
+      }
+    </script>
+  </body>
+</html>

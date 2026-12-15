@@ -52,6 +52,46 @@
           grid-template-columns: repeat(6, minmax(0, 1fr));
         }
       }
+
+      /* ---- v2: sheet close buttons + battle top buttons (closed vertical
+         440-520px and open horizontal 900-1000px, where the pill is
+         vertical at the top-right), and the fold black band. ---- */
+      @media (min-width: 440px) and (max-width: 520px),
+             (min-width: 900px) and (max-width: 1000px) {
+        /* Sheets (dex, items, ranch, shop, plaza, breed, gems, awards,
+           settings, multiplayer all use the same Sheet component): the
+           close X is the last flex item in .sheet-head, at the right
+           edge (px-5). Move it 84px left so it clears the pill. */
+        .sheet-head {
+          padding-right: 84px;
+        }
+        /* Sheet body: the "Use" buttons are the last flex item of each
+           item row, at the right edge (px-4). The body scrolls, so any
+           row can reach the top under the pill; shift the whole body
+           left so every row's button clears it. This also narrows the
+           dex/ranch grids slightly (acceptable). */
+        .sheet-body {
+          padding-right: 84px;
+        }
+        /* Battle top bar (speed x3 + auto): a flex row with a flex-1
+           spacer, so right padding on the bar shifts both buttons left.
+           Selected via :has() on the speed button's data-testid
+           (Safari 15.4+). */
+        div:has(> [data-testid="battle-speed"]) {
+          padding-right: 84px;
+        }
+      }
+
+      /* Fold black band (defensive): if env(safe-area-inset-top) is stale
+         (still the large open-state value ~98px) right after folding to
+         closed, pt-safe would push sheet/battle content down ~98px and
+         leave a black band at the top. Cap it at 24px in the closed
+         band, matching the HUD's --hud-safe-top cap. */
+      @media (min-width: 440px) and (max-width: 520px) {
+        .pt-safe {
+          padding-top: min(var(--twsa-safe-area-inset-top, 0px), 24px);
+        }
+      }
     </style>
   <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f80d5aeaa9f9401483845d598fcd7060"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
@@ -112,6 +152,52 @@
         window.addEventListener("resize", upd);
         window.addEventListener("orientationchange", function () { setTimeout(upd, 400); });
         if (window.visualViewport) window.visualViewport.addEventListener("resize", upd);
+      })();
+    </script>
+    <script>
+      // Duo fold/unfold re-layout (v2): when the Duo is folded/unfolded the
+      // viewport jumps a lot, but the app can keep a stale layout -- e.g. a
+      // black band at the top when launched open then folded closed. The
+      // app measures the safe area / viewport at launch (hudAvoidOverlay
+      // probe, minimap clamp, panel fix) and the resize event can fire
+      // before env(safe-area-inset-*) settles, so those listeners can run
+      // on stale values. After a large viewport jump, force a reflow and
+      // re-dispatch resize (delayed, so values have settled) so the app's
+      // own listeners re-run with fresh values. Also re-check when the
+      // app becomes visible again (a fold can background it).
+      (function () {
+        var lastW = window.innerWidth, lastH = window.innerHeight;
+        var t1 = null, t2 = null;
+        function reflow() {
+          void document.documentElement.offsetHeight;
+          void document.body.offsetHeight;
+        }
+        function recheck() {
+          reflow();
+          window.dispatchEvent(new Event("resize"));
+          if (window.visualViewport) {
+            try { window.visualViewport.dispatchEvent(new Event("resize")); } catch (e) {}
+          }
+        }
+        function onSizeChange() {
+          var w = window.innerWidth, h = window.innerHeight;
+          var dw = Math.abs(w - lastW), dh = Math.abs(h - lastH);
+          lastW = w; lastH = h;
+          // Only a fold/unfold (large jump) needs the delayed re-check.
+          if (dw > 120 || dh > 120) {
+            if (t1) clearTimeout(t1);
+            if (t2) clearTimeout(t2);
+            t1 = setTimeout(recheck, 350);
+            t2 = setTimeout(recheck, 1000);
+          }
+        }
+        window.addEventListener("resize", onSizeChange);
+        window.addEventListener("orientationchange", function () { setTimeout(onSizeChange, 400); });
+        if (window.visualViewport) window.visualViewport.addEventListener("resize", onSizeChange);
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden) setTimeout(recheck, 300);
+        });
+        window.addEventListener("pageshow", function () { setTimeout(recheck, 300); });
       })();
     </script>
   </body>

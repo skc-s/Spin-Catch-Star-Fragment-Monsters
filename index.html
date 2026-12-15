@@ -12,6 +12,47 @@
     <title>ぐるっと捕獲！ほしのかけらモンスターズ</title>
     <script type="module" crossorigin src="./assets/index-DoQlejv6.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CCBNfyid.css">
+    <style>
+      /* Hoshimon Duo layout v1 — CSS override, no rebuild.
+         Bands (same as Monsters God):
+         - closed vertical 440-520px (Duo closed 466px)
+         - open vertical 620-720px (Duo open vertical 669px)
+         - open horizontal 900-1000px (Duo open horizontal 951px)
+         Closed vertical and open horizontal put the system pill vertically
+         at the top-right, overlapping the gem box button, the Settings tab
+         and the minimap. Open vertical puts the pill horizontally at the
+         top (in the dark 82px band), so the HUD is clear there. The 82px
+         open-vertical band itself is unavoidable (100dvh = 869) and is
+         left as is, same as Monsters God / Poyotto. */
+
+      /* Closed vertical + open horizontal: keep the top-right clear of the pill. */
+      @media (min-width: 440px) and (max-width: 520px),
+             (min-width: 900px) and (max-width: 1000px) {
+        /* Shift the whole HUD (name/gold, party, gem button, tabs, info
+           chip) 84px away from the right edge, so the gem box button and
+           the Settings tab clear the system pill / inner camera. */
+        .hud-compact {
+          padding-right: 84px;
+        }
+        /* Minimap is right-anchored by default (inline right:0.625rem);
+           move it left clear of the pill. A user-dragged minimap uses
+           inline left, so it is unaffected (left + width win over right). */
+        button[aria-label^="ミニマップ"] {
+          right: 94px !important;
+        }
+      }
+
+      /* Open vertical: use the wider screen. The ranch (box) grid already
+         goes 4 -> 5 cols at the sm (640px) breakpoint; give it 6 cols here
+         so more monsters show per row. Sheets stay full-width (669px is
+         below 700px, so the 780px cap does not apply). The dex grid already
+         goes to 6 cols at sm, so it is left as is. */
+      @media (min-width: 620px) and (max-width: 720px) {
+        [data-swap-area="ranch"] .grid {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+      }
+    </style>
   <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f80d5aeaa9f9401483845d598fcd7060"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
   <body>

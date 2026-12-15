@@ -82,12 +82,36 @@
         }
       }
 
-      /* Fold black band (defensive): if env(safe-area-inset-top) is stale
-         (still the large open-state value ~98px) right after folding to
-         closed, pt-safe would push sheet/battle content down ~98px and
-         leave a black band at the top. Cap it at 24px in the closed
-         band, matching the HUD's --hud-safe-top cap. */
+      /* ---- v3: lower the sheet close X (closed vertical) and extend the
+         pt-safe cap to open horizontal. ---- */
       @media (min-width: 440px) and (max-width: 520px) {
+        /* The close X sits flush with the top of the sheet in closed
+           vertical (pt-safe is ~0 there, so the 44px button's top edge
+           is at ~0px) and the Duo case edge makes it hard to press
+           (IMG_5794, breeding sheet). Lower the whole sheet head 16px
+           so the X (and the title) sit clear of the case edge. The
+           .sheet-head.pt-safe selector (0,2,0) wins over the generic
+           .pt-safe cap below, so the +16px is not overridden. */
+        .sheet-head.pt-safe {
+          padding-top: calc(min(var(--twsa-safe-area-inset-top, 0px), 24px) + 16px);
+        }
+        /* Same for the battle top bar (speed x3 + auto): its buttons are
+           also flush with the top in closed vertical. */
+        div:has(> [data-testid="battle-speed"]) {
+          margin-top: 16px;
+        }
+      }
+
+      /* Fold / rotate black band (defensive): if env(safe-area-inset-top)
+         is stale (still the large open-vertical value ~98px) right after
+         folding to closed or rotating to horizontal, pt-safe would push
+         sheet/battle content down ~98px and leave a black band at the
+         top. Cap it at 24px in the closed and open-horizontal bands,
+         matching the HUD's --hud-safe-top cap. NOT applied to open
+         vertical (620-720px): there the ~98px is real (pill horizontal
+         at the top) and needed. */
+      @media (min-width: 440px) and (max-width: 520px),
+             (min-width: 900px) and (max-width: 1000px) {
         .pt-safe {
           padding-top: min(var(--twsa-safe-area-inset-top, 0px), 24px);
         }
@@ -179,20 +203,35 @@
             try { window.visualViewport.dispatchEvent(new Event("resize")); } catch (e) {}
           }
         }
+        // (v3) Shared scheduler: delayed re-checks at 350ms and 1000ms.
+        // Timers are nulled when they fire, so "no re-check pending" can
+        // be tested with !t1 && !t2.
+        function scheduleRechecks() {
+          if (t1) clearTimeout(t1);
+          if (t2) clearTimeout(t2);
+          t1 = setTimeout(function () { t1 = null; recheck(); }, 350);
+          t2 = setTimeout(function () { t2 = null; recheck(); }, 1000);
+        }
         function onSizeChange() {
           var w = window.innerWidth, h = window.innerHeight;
           var dw = Math.abs(w - lastW), dh = Math.abs(h - lastH);
           lastW = w; lastH = h;
           // Only a fold/unfold (large jump) needs the delayed re-check.
+          // Open vertical -> horizontal is +282px wide / -200px tall, so
+          // it qualifies here; the orientationchange handler below is the
+          // safety net for rotations that arrive in small resize steps.
           if (dw > 120 || dh > 120) {
-            if (t1) clearTimeout(t1);
-            if (t2) clearTimeout(t2);
-            t1 = setTimeout(recheck, 350);
-            t2 = setTimeout(recheck, 1000);
+            scheduleRechecks();
           }
         }
         window.addEventListener("resize", onSizeChange);
-        window.addEventListener("orientationchange", function () { setTimeout(onSizeChange, 400); });
+        window.addEventListener("orientationchange", function () {
+          // (v3) Rotation can arrive as several small resize steps (each
+          // below the 120px fold threshold) or before env() settles, so
+          // always guarantee a delayed re-check on rotation. If resize
+          // already scheduled one, leave it alone (timers still pending).
+          setTimeout(function () { if (!t1 && !t2) scheduleRechecks(); }, 400);
+        });
         if (window.visualViewport) window.visualViewport.addEventListener("resize", onSizeChange);
         document.addEventListener("visibilitychange", function () {
           if (!document.hidden) setTimeout(recheck, 300);

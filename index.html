@@ -150,7 +150,10 @@
          below remained), and shifting creates top+bottom bands. The
          black-translucent meta (v4) moved window alignment from
          band-on-top to band-at-bottom; v43 removes that meta to restore
-         single top band with full-height content. May need reinstall. */
+         single top band with full-height content. May need reinstall.
+         v43 + reinstall confirmed 2026-12-16 ~09:47: band on top in
+         both orientations, content full height. v44 removes the
+         diagnostic label and the adjust script. SW hoshimon-v44. */
     </style>
   <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f80d5aeaa9f9401483845d598fcd7060"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
@@ -188,33 +191,6 @@
             .catch(function () {});
         });
       }
-    </script>
-    <script>
-      // Duo 診断(仮): 実際の窓サイズを表示。計測できたら外す。
-      (function () {
-        var d = document.createElement("div");
-        d.id = "duoDiag";
-        d.style.cssText = "position:fixed;left:8px;top:8px;z-index:9999;background:rgba(0,0,0,.78);color:#fff;font:12px/1.6 monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre";
-        document.body.appendChild(d);
-        var probe = document.createElement("div");
-        probe.style.cssText = "position:fixed;left:-9999px;top:0;height:100dvh;width:0;pointer-events:none";
-        document.body.appendChild(probe);
-        function upd() {
-          var vv = window.visualViewport;
-          d.textContent =
-            "v43 inner " + window.innerWidth + "x" + window.innerHeight + "\n" +
-            "visual " + (vv ? Math.round(vv.width) + "x" + Math.round(vv.height) : "-") + "\n" +
-            "doc " + document.documentElement.clientWidth + "x" + document.documentElement.clientHeight + "\n" +
-            "100dvh " + probe.offsetHeight + "  screen " + screen.width + "x" + screen.height + "\n" +
-            "short " + (window.innerHeight - document.documentElement.clientHeight) +
-            " mode " + (window.__duoMode || "?");
-        }
-        upd();
-        setInterval(upd, 1000);
-        window.addEventListener("resize", upd);
-        window.addEventListener("orientationchange", function () { setTimeout(upd, 400); });
-        if (window.visualViewport) window.visualViewport.addEventListener("resize", upd);
-      })();
     </script>
     <script>
       // Duo fold/unfold re-layout (v2): when the Duo is folded/unfolded the
@@ -275,58 +251,6 @@
           if (!document.hidden) setTimeout(recheck, 300);
         });
         window.addEventListener("pageshow", function () { setTimeout(recheck, 300); });
-      })();
-    </script>
-    <script>
-      // Duo v6/v39: the 82px shortfall shows up in two launch states.
-      // (a) inner full, doc short (951x669 inner / 587 doc, band on
-      //     top): stretch #root to 100dvh and pull up by the shortfall.
-      // (b) inner = doc = short (869 portrait / 587 landscape, band at
-      //     bottom): landscape stretches #root by +82 to fill (direct
-      //     launch look); portrait shifts down 82 so the band sits on
-      //     top (user preference). Direct horizontal launch (669 doc)
-      //     and closed (466) are untouched.
-      (function () {
-        // v42: decide only after the size settles. v41 latched a
-        // transitional rotation state (mode up while inner was already
-        // 587) and cropped the top. Portrait down now also shrinks
-        // height by 82 (extra=-82): the window really ends at 869, so
-        // shifting alone cropped the bottom button.
-        var lastW = window.innerWidth;
-        var timer = null;
-        function decide() {
-          var w = window.innerWidth, h = window.innerHeight;
-          var docH = document.documentElement.clientHeight;
-          var diff = h - docH;
-          var extra = 0, shift = 0, mode = "off";
-          if (w > h && w >= 900 && w <= 1000) {
-            if (diff > 40) { shift = -diff; mode = "up"; }
-            else if (docH >= 550 && docH <= 620) { extra = 669 - docH; mode = "fill"; }
-          } else if (w < h && w >= 620 && w <= 720) {
-            if (diff <= 40 && docH >= 800 && docH <= 900) {
-              shift = 951 - docH; extra = -(951 - docH); mode = "down";
-            }
-          }
-          document.documentElement.classList.toggle("duo-adjust", mode !== "off");
-          document.documentElement.style.setProperty("--duo-extra", extra + "px");
-          document.documentElement.style.setProperty("--duo-shift", shift + "px");
-          window.__duoMode = mode;
-          lastW = w;
-        }
-        function onResize() {
-          if (Math.abs(window.innerWidth - lastW) <= 120) return;
-          document.documentElement.classList.remove("duo-adjust");
-          window.__duoMode = "wait";
-          if (timer) clearTimeout(timer);
-          timer = setTimeout(decide, 450);
-        }
-        decide();
-        window.addEventListener("resize", onResize);
-        window.addEventListener("orientationchange", onResize);
-        window.addEventListener("pageshow", function () {
-          if (timer) clearTimeout(timer);
-          timer = setTimeout(decide, 450);
-        });
       })();
     </script>
   </body>

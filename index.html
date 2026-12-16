@@ -130,6 +130,24 @@
           padding-top: min(var(--twsa-safe-area-inset-top, 0px), 24px);
         }
       }
+
+      /* ---- v5 (2026-12-16): band placement. v4 + reinstall did NOT
+         restore the missing 82px (open vertical still 669x869, rotated
+         still 951x587); black-translucent only moved the band from top
+         to bottom. User wants the band back on top in open vertical.
+         Shift the whole app down 82px in the two short-window states
+         (open vertical 669x869, rotated horizontal 951x587) so the band
+         sits on top and the pill rests in it, clear of the HUD. Height
+         conditions keep normal tablets and a direct horizontal launch
+         (951x669) unshifted. TEST: if the bottom 82px is clipped or
+         untappable, the OS window really ends at 869/587 and this must
+         be reverted. SW hoshimon-v36. ---- */
+      @media (min-width: 620px) and (max-width: 720px) and (min-height: 800px) and (max-height: 900px),
+             (min-width: 900px) and (max-width: 1000px) and (min-height: 550px) and (max-height: 620px) {
+        #root {
+          transform: translateY(82px);
+        }
+      }
     </style>
   <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f80d5aeaa9f9401483845d598fcd7060"}'></script><!-- End Cloudflare Web Analytics -->
 </head>

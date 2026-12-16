@@ -144,7 +144,16 @@
          #root to 100dvh and pulls it up by the shortfall, filling the
          screen. Open vertical keeps its top band (user preference).
          SW hoshimon-v37. ---- */
-      /* v40: duo-adjust disabled -- v39 oscillated up/down (resize loop). */
+      /* v41: duo-adjust re-enabled with a latch (see JS): v39 oscillated
+         because stretching #root changed doc.clientHeight, which
+         flipped the detection off/on. Mode now latches per width. */
+      html.duo-adjust, html.duo-adjust body {
+        overflow: hidden;
+      }
+      html.duo-adjust #root {
+        height: calc(100dvh + var(--duo-extra, 0px));
+        transform: translateY(var(--duo-shift, 0px));
+      }
     </style>
   <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f80d5aeaa9f9401483845d598fcd7060"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
@@ -196,7 +205,7 @@
         function upd() {
           var vv = window.visualViewport;
           d.textContent =
-            "v40 inner " + window.innerWidth + "x" + window.innerHeight + "\n" +
+            "v41 inner " + window.innerWidth + "x" + window.innerHeight + "\n" +
             "visual " + (vv ? Math.round(vv.width) + "x" + Math.round(vv.height) : "-") + "\n" +
             "doc " + document.documentElement.clientWidth + "x" + document.documentElement.clientHeight + "\n" +
             "100dvh " + probe.offsetHeight + "  screen " + screen.width + "x" + screen.height + "\n" +
@@ -281,8 +290,13 @@
       //     top (user preference). Direct horizontal launch (669 doc)
       //     and closed (466) are untouched.
       (function () {
+        var latchedW = -1;
         function check() {
           var w = window.innerWidth, h = window.innerHeight;
+          // Latch: once applied for a width, ignore height-only changes
+          // (our own stretch changes doc.clientHeight -> resize -> flip).
+          if (Math.abs(w - latchedW) <= 120) return;
+          latchedW = w;
           var docH = document.documentElement.clientHeight;
           var diff = h - docH;
           var extra = 0, shift = 0, mode = "off";
@@ -298,7 +312,14 @@
           document.documentElement.style.setProperty("--duo-shift", shift + "px");
           window.__duoMode = mode;
         }
-        function delayed() { check(); setTimeout(check, 350); setTimeout(check, 1000); }
+        function retryIfOff() {
+          if (window.__duoMode === "off") { latchedW = -1; check(); }
+        }
+        function delayed() {
+          check();
+          setTimeout(retryIfOff, 350);
+          setTimeout(retryIfOff, 1000);
+        }
         check();
         window.addEventListener("resize", delayed);
         window.addEventListener("orientationchange", delayed);

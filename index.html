@@ -131,22 +131,22 @@
         }
       }
 
-      /* ---- v5 (2026-12-16): band placement. v4 + reinstall did NOT
-         restore the missing 82px (open vertical still 669x869, rotated
-         still 951x587); black-translucent only moved the band from top
-         to bottom. User wants the band back on top in open vertical.
-         Shift the whole app down 82px in the two short-window states
-         (open vertical 669x869, rotated horizontal 951x587) so the band
-         sits on top and the pill rests in it, clear of the HUD. Height
-         conditions keep normal tablets and a direct horizontal launch
-         (951x669) unshifted. TEST: if the bottom 82px is clipped or
-         untappable, the OS window really ends at 869/587 and this must
-         be reverted. SW hoshimon-v36. ---- */
-      @media (min-width: 620px) and (max-width: 720px) and (min-height: 800px) and (max-height: 900px),
-             (min-width: 900px) and (max-width: 1000px) and (min-height: 550px) and (max-height: 620px) {
-        #root {
-          transform: translateY(82px);
-        }
+      /* ---- v6 (2026-12-16): rotation band, real mechanism found.
+         After v4 + reinstall the WINDOW is full size (inner 669x951
+         open vertical, 951x669 rotated) but the layout viewport (doc)
+         stays 82px short (869 / 587), so html/body/#root height:100%
+         leaves an 82px band. 100dvh reports the full height (951/669).
+         v5's translateY(82px) only moved the band; removed.
+         Fix: JS (below) detects landscape with innerHeight -
+         doc.clientHeight > 40 (rotated state; a direct horizontal
+         launch has doc = inner, no band, untouched) and sets
+         html.duo-short-landscape + --duo-short. CSS then stretches
+         #root to 100dvh and pulls it up by the shortfall, filling the
+         screen. Open vertical keeps its top band (user preference).
+         SW hoshimon-v37. ---- */
+      html.duo-short-landscape #root {
+        height: 100dvh;
+        transform: translateY(calc(-1 * var(--duo-short, 82px)));
       }
     </style>
   <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f80d5aeaa9f9401483845d598fcd7060"}'></script><!-- End Cloudflare Web Analytics -->
@@ -269,6 +269,27 @@
           if (!document.hidden) setTimeout(recheck, 300);
         });
         window.addEventListener("pageshow", function () { setTimeout(recheck, 300); });
+      })();
+    </script>
+    <script>
+      // Duo v6: detect the rotated short-layout-viewport state
+      // (landscape, innerHeight - doc.clientHeight > 40) and flag it
+      // for the CSS above. Direct horizontal launch: diff = 0, no flag.
+      (function () {
+        function check() {
+          var diff = window.innerHeight - document.documentElement.clientHeight;
+          var short = window.innerWidth > window.innerHeight && diff > 40;
+          document.documentElement.classList.toggle("duo-short-landscape", short);
+          if (short) {
+            document.documentElement.style.setProperty("--duo-short", diff + "px");
+          }
+        }
+        function delayed() { check(); setTimeout(check, 350); setTimeout(check, 1000); }
+        check();
+        window.addEventListener("resize", delayed);
+        window.addEventListener("orientationchange", delayed);
+        if (window.visualViewport) window.visualViewport.addEventListener("resize", delayed);
+        window.addEventListener("pageshow", delayed);
       })();
     </script>
   </body>

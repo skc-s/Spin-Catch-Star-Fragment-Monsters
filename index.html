@@ -144,9 +144,9 @@
          #root to 100dvh and pulls it up by the shortfall, filling the
          screen. Open vertical keeps its top band (user preference).
          SW hoshimon-v37. ---- */
-      html.duo-short-landscape #root {
-        height: 100dvh;
-        transform: translateY(calc(-1 * var(--duo-short, 82px)));
+      html.duo-adjust #root {
+        height: calc(100dvh + var(--duo-extra, 0px));
+        transform: translateY(var(--duo-shift, 0px));
       }
     </style>
   <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f80d5aeaa9f9401483845d598fcd7060"}'></script><!-- End Cloudflare Web Analytics -->
@@ -199,12 +199,12 @@
         function upd() {
           var vv = window.visualViewport;
           d.textContent =
-            "v38 inner " + window.innerWidth + "x" + window.innerHeight + "\n" +
+            "v39 inner " + window.innerWidth + "x" + window.innerHeight + "\n" +
             "visual " + (vv ? Math.round(vv.width) + "x" + Math.round(vv.height) : "-") + "\n" +
             "doc " + document.documentElement.clientWidth + "x" + document.documentElement.clientHeight + "\n" +
             "100dvh " + probe.offsetHeight + "  screen " + screen.width + "x" + screen.height + "\n" +
             "short " + (window.innerHeight - document.documentElement.clientHeight) +
-            " flag " + (document.documentElement.classList.contains("duo-short-landscape") ? "ON" : "off");
+            " mode " + (window.__duoMode || "?");
         }
         upd();
         setInterval(upd, 1000);
@@ -275,17 +275,31 @@
       })();
     </script>
     <script>
-      // Duo v6: detect the rotated short-layout-viewport state
-      // (landscape, innerHeight - doc.clientHeight > 40) and flag it
-      // for the CSS above. Direct horizontal launch: diff = 0, no flag.
+      // Duo v6/v39: the 82px shortfall shows up in two launch states.
+      // (a) inner full, doc short (951x669 inner / 587 doc, band on
+      //     top): stretch #root to 100dvh and pull up by the shortfall.
+      // (b) inner = doc = short (869 portrait / 587 landscape, band at
+      //     bottom): landscape stretches #root by +82 to fill (direct
+      //     launch look); portrait shifts down 82 so the band sits on
+      //     top (user preference). Direct horizontal launch (669 doc)
+      //     and closed (466) are untouched.
       (function () {
         function check() {
-          var diff = window.innerHeight - document.documentElement.clientHeight;
-          var short = window.innerWidth > window.innerHeight && diff > 40;
-          document.documentElement.classList.toggle("duo-short-landscape", short);
-          if (short) {
-            document.documentElement.style.setProperty("--duo-short", diff + "px");
+          var w = window.innerWidth, h = window.innerHeight;
+          var docH = document.documentElement.clientHeight;
+          var diff = h - docH;
+          var extra = 0, shift = 0, mode = "off";
+          if (w > h && w >= 900 && w <= 1000) {
+            if (diff > 40) { shift = -diff; mode = "up"; }
+            else if (docH >= 550 && docH <= 620) { extra = 669 - docH; mode = "fill"; }
+          } else if (w < h && w >= 620 && w <= 720) {
+            if (diff <= 40 && docH >= 800 && docH <= 900) { shift = 951 - docH; mode = "down"; }
           }
+          var on = mode !== "off";
+          document.documentElement.classList.toggle("duo-adjust", on);
+          document.documentElement.style.setProperty("--duo-extra", extra + "px");
+          document.documentElement.style.setProperty("--duo-shift", shift + "px");
+          window.__duoMode = mode;
         }
         function delayed() { check(); setTimeout(check, 350); setTimeout(check, 1000); }
         check();

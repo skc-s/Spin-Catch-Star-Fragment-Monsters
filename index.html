@@ -199,12 +199,15 @@
         function upd() {
           var vv = window.visualViewport;
           d.textContent =
-            "inner " + window.innerWidth + "x" + window.innerHeight + "\n" +
+            "v38 inner " + window.innerWidth + "x" + window.innerHeight + "\n" +
             "visual " + (vv ? Math.round(vv.width) + "x" + Math.round(vv.height) : "-") + "\n" +
             "doc " + document.documentElement.clientWidth + "x" + document.documentElement.clientHeight + "\n" +
-            "100dvh " + probe.offsetHeight + "  screen " + screen.width + "x" + screen.height;
+            "100dvh " + probe.offsetHeight + "  screen " + screen.width + "x" + screen.height + "\n" +
+            "short " + (window.innerHeight - document.documentElement.clientHeight) +
+            " flag " + (document.documentElement.classList.contains("duo-short-landscape") ? "ON" : "off");
         }
         upd();
+        setInterval(upd, 1000);
         window.addEventListener("resize", upd);
         window.addEventListener("orientationchange", function () { setTimeout(upd, 400); });
         if (window.visualViewport) window.visualViewport.addEventListener("resize", upd);

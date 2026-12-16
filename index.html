@@ -7,7 +7,6 @@
     <meta name="theme-color" content="#0a1e28" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="description" content="ぐるっと捕獲！ほしのかけらモンスターズ（ほしモン）。捕まえて配合して育成してボスを倒して宝石を集める育成RPG" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -89,7 +88,6 @@
          open-vertical 669x869 rotated to horizontal gives inner 951x587
          (669-82), i.e. the OS window itself stays 82px short with the
          band on top -- no CSS can stretch the window. Hoshimon lacked
-         the apple-mobile-web-app-status-bar-style meta and had manifest
          orientation portrait, unlike Monsters God / Poyotto
          (black-translucent + orientation any, band-less in horizontal).
          v4 adds those metas (in <head>) and orientation any (manifest),
@@ -147,13 +145,12 @@
       /* v41: duo-adjust re-enabled with a latch (see JS): v39 oscillated
          because stretching #root changed doc.clientHeight, which
          flipped the detection off/on. Mode now latches per width. */
-      html.duo-adjust, html.duo-adjust body {
-        overflow: hidden;
-      }
-      html.duo-adjust #root {
-        height: calc(100dvh + var(--duo-extra, 0px));
-        transform: translateY(var(--duo-shift, 0px));
-      }
+      /* v43: duo-adjust disabled. Evidence: content cannot draw outside
+         the 869/587 window (fill cropped at the window edge, band
+         below remained), and shifting creates top+bottom bands. The
+         black-translucent meta (v4) moved window alignment from
+         band-on-top to band-at-bottom; v43 removes that meta to restore
+         single top band with full-height content. May need reinstall. */
     </style>
   <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f80d5aeaa9f9401483845d598fcd7060"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
@@ -205,7 +202,7 @@
         function upd() {
           var vv = window.visualViewport;
           d.textContent =
-            "v42 inner " + window.innerWidth + "x" + window.innerHeight + "\n" +
+            "v43 inner " + window.innerWidth + "x" + window.innerHeight + "\n" +
             "visual " + (vv ? Math.round(vv.width) + "x" + Math.round(vv.height) : "-") + "\n" +
             "doc " + document.documentElement.clientWidth + "x" + document.documentElement.clientHeight + "\n" +
             "100dvh " + probe.offsetHeight + "  screen " + screen.width + "x" + screen.height + "\n" +

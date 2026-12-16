@@ -5,12 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0a1e28" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="description" content="ぐるっと捕獲！ほしのかけらモンスターズ（ほしモン）。捕まえて配合して育成してボスを倒して宝石を集める育成RPG" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>ぐるっと捕獲！ほしのかけらモンスターズ</title>
-    <script type="module" crossorigin src="./assets/index-kH9rXokl.js"></script>
+    <script type="module" crossorigin src="./assets/index-BhFqf8ak.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CCBNfyid.css">
     <style>
       /* Hoshimon Duo layout v1 — CSS override, no rebuild.
@@ -82,6 +85,17 @@
         }
       }
 
+      /* ---- v4 (2026-12-16): rotation black band. Screenshot evidence:
+         open-vertical 669x869 rotated to horizontal gives inner 951x587
+         (669-82), i.e. the OS window itself stays 82px short with the
+         band on top -- no CSS can stretch the window. Hoshimon lacked
+         the apple-mobile-web-app-status-bar-style meta and had manifest
+         orientation portrait, unlike Monsters God / Poyotto
+         (black-translucent + orientation any, band-less in horizontal).
+         v4 adds those metas (in <head>) and orientation any (manifest),
+         SW hoshimon-v35. May need a reinstall to take effect -- warn
+         about the fresh-save risk / データ引き継ぎ first. Diagnostic
+         #duoDiag kept until the user confirms the rotation numbers. ---- */
       /* ---- v3: lower the sheet close X (closed vertical) and extend the
          pt-safe cap to open horizontal. ---- */
       @media (min-width: 440px) and (max-width: 520px) {

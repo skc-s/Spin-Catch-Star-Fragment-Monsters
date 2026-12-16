@@ -144,10 +144,7 @@
          #root to 100dvh and pulls it up by the shortfall, filling the
          screen. Open vertical keeps its top band (user preference).
          SW hoshimon-v37. ---- */
-      html.duo-adjust #root {
-        height: calc(100dvh + var(--duo-extra, 0px));
-        transform: translateY(var(--duo-shift, 0px));
-      }
+      /* v40: duo-adjust disabled -- v39 oscillated up/down (resize loop). */
     </style>
   <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f80d5aeaa9f9401483845d598fcd7060"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
@@ -199,7 +196,7 @@
         function upd() {
           var vv = window.visualViewport;
           d.textContent =
-            "v39 inner " + window.innerWidth + "x" + window.innerHeight + "\n" +
+            "v40 inner " + window.innerWidth + "x" + window.innerHeight + "\n" +
             "visual " + (vv ? Math.round(vv.width) + "x" + Math.round(vv.height) : "-") + "\n" +
             "doc " + document.documentElement.clientWidth + "x" + document.documentElement.clientHeight + "\n" +
             "100dvh " + probe.offsetHeight + "  screen " + screen.width + "x" + screen.height + "\n" +

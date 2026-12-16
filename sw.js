@@ -2,7 +2,7 @@
 // Navigations: network first (3s timeout, then cache) so updates land
 // and a stalled network never hangs the page load; assets: cache first.
 // Bump VERSION to invalidate.
-const VERSION = "hoshimon-v39";
+const VERSION = "hoshimon-v40";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

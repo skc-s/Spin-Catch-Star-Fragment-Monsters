@@ -205,7 +205,7 @@
         function upd() {
           var vv = window.visualViewport;
           d.textContent =
-            "v41 inner " + window.innerWidth + "x" + window.innerHeight + "\n" +
+            "v42 inner " + window.innerWidth + "x" + window.innerHeight + "\n" +
             "visual " + (vv ? Math.round(vv.width) + "x" + Math.round(vv.height) : "-") + "\n" +
             "doc " + document.documentElement.clientWidth + "x" + document.documentElement.clientHeight + "\n" +
             "100dvh " + probe.offsetHeight + "  screen " + screen.width + "x" + screen.height + "\n" +
@@ -290,13 +290,15 @@
       //     top (user preference). Direct horizontal launch (669 doc)
       //     and closed (466) are untouched.
       (function () {
-        var latchedW = -1;
-        function check() {
+        // v42: decide only after the size settles. v41 latched a
+        // transitional rotation state (mode up while inner was already
+        // 587) and cropped the top. Portrait down now also shrinks
+        // height by 82 (extra=-82): the window really ends at 869, so
+        // shifting alone cropped the bottom button.
+        var lastW = window.innerWidth;
+        var timer = null;
+        function decide() {
           var w = window.innerWidth, h = window.innerHeight;
-          // Latch: once applied for a width, ignore height-only changes
-          // (our own stretch changes doc.clientHeight -> resize -> flip).
-          if (Math.abs(w - latchedW) <= 120) return;
-          latchedW = w;
           var docH = document.documentElement.clientHeight;
           var diff = h - docH;
           var extra = 0, shift = 0, mode = "off";
@@ -304,27 +306,30 @@
             if (diff > 40) { shift = -diff; mode = "up"; }
             else if (docH >= 550 && docH <= 620) { extra = 669 - docH; mode = "fill"; }
           } else if (w < h && w >= 620 && w <= 720) {
-            if (diff <= 40 && docH >= 800 && docH <= 900) { shift = 951 - docH; mode = "down"; }
+            if (diff <= 40 && docH >= 800 && docH <= 900) {
+              shift = 951 - docH; extra = -(951 - docH); mode = "down";
+            }
           }
-          var on = mode !== "off";
-          document.documentElement.classList.toggle("duo-adjust", on);
+          document.documentElement.classList.toggle("duo-adjust", mode !== "off");
           document.documentElement.style.setProperty("--duo-extra", extra + "px");
           document.documentElement.style.setProperty("--duo-shift", shift + "px");
           window.__duoMode = mode;
+          lastW = w;
         }
-        function retryIfOff() {
-          if (window.__duoMode === "off") { latchedW = -1; check(); }
+        function onResize() {
+          if (Math.abs(window.innerWidth - lastW) <= 120) return;
+          document.documentElement.classList.remove("duo-adjust");
+          window.__duoMode = "wait";
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(decide, 450);
         }
-        function delayed() {
-          check();
-          setTimeout(retryIfOff, 350);
-          setTimeout(retryIfOff, 1000);
-        }
-        check();
-        window.addEventListener("resize", delayed);
-        window.addEventListener("orientationchange", delayed);
-        if (window.visualViewport) window.visualViewport.addEventListener("resize", delayed);
-        window.addEventListener("pageshow", delayed);
+        decide();
+        window.addEventListener("resize", onResize);
+        window.addEventListener("orientationchange", onResize);
+        window.addEventListener("pageshow", function () {
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(decide, 450);
+        });
       })();
     </script>
   </body>
